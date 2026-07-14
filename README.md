@@ -1,77 +1,73 @@
-﻿# Stripe Payment & Subscription Management System
+﻿<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js" alt="Node.js"/>
+  <img src="https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express" alt="Express"/>
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb" alt="MongoDB"/>
+  <img src="https://img.shields.io/badge/Stripe-API-008CDD?style=for-the-badge&logo=stripe" alt="Stripe"/>
+  <img src="https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens" alt="JWT"/>
+  <img src="https://img.shields.io/github/stars/roohan-514/stripe-payment-system?style=for-the-badge" alt="Stars"/>
+</p>
 
-A robust, production-ready payment and subscription management system integrated with the **Stripe API**. Built with **Node.js**, **Express**, and **MongoDB**, featuring JWT-based authentication, complete payment intent management, subscription lifecycle handling, and Stripe webhook event processing.
+<h1 align="center">Stripe Payment & Subscription System</h1>
 
-## Tech Stack
+<p align="center">
+  <em>Production-ready payment processing and subscription management with <b>Stripe</b>, <b>Node.js</b>, <b>Express</b>, and <b>MongoDB</b>.</em><br/>
+  JWT auth, webhook handling, payment intents, full subscription lifecycle.
+</p>
 
-| Component        | Technology                              |
-| ---------------- | --------------------------------------- |
-| Runtime          | Node.js                                 |
-| Framework        | Express.js                              |
-| Database         | MongoDB + Mongoose ODM                  |
-| Payment Gateway  | Stripe API                              |
-| Authentication   | JSON Web Tokens (JWT)                   |
-| Password Hashing | bcryptjs                                |
-| Validation       | express-validator                       |
+---
 
 ## Features
 
-- **User Authentication** — Register and login with JWT-based auth; Stripe customer created on signup
-- **Payment Processing** — Create, confirm, and manage Payment Intents with full status tracking
-- **Subscription Management** — Create, cancel, upgrade, and reactivate subscriptions
-- **Stripe Webhooks** — Secure webhook endpoint for async events (payment success/failure, subscription changes, invoice events)
-- **Role-Based Access** — Admin middleware for protected routes
-- **Error Handling** — Centralized error handling with Stripe-specific error mapping
-- **Security** — Password hashing, token-based auth, Stripe signature verification
+- User registration with automatic Stripe customer creation
+- Payment Intents — create, confirm, full status tracking
+- Subscription lifecycle — create, cancel, upgrade, reactivate
+- Stripe webhooks — secure event processing with signature verification
+- JWT authentication and role-based access (user/admin)
+- Centralized error handling with Stripe-specific error mapping
+- Full REST API with validation
+
+---
 
 ## Project Structure
 
 ```
-stripe-payment-system/
 ├── config/
-│   ├── db.js              # MongoDB connection
-│   └── stripe.js           # Stripe SDK initialization
+│   ├── db.js              MongoDB connection
+│   └── stripe.js           Stripe SDK initialization
 ├── middleware/
-│   ├── auth.js             # JWT authentication & admin guard
-│   └── errorHandler.js     # Centralized error handler
+│   ├── auth.js             JWT auth & admin guard
+│   └── errorHandler.js     Centralized error handler
 ├── models/
-│   ├── User.js             # User schema (name, email, password, stripeCustomerId)
-│   ├── Subscription.js     # Subscription schema (status, plan, period, cancel info)
-│   └── Payment.js          # Payment schema (amount, currency, status, metadata)
+│   ├── User.js             Name, email, password, stripeCustomerId
+│   ├── Subscription.js     Status, plan, period, cancel info
+│   └── Payment.js          Amount, currency, status, metadata
 ├── routes/
-│   ├── auth.js             # POST /register, POST /login, GET /me
-│   ├── payments.js         # Payment intent CRUD & history
-│   ├── subscriptions.js    # Subscription lifecycle endpoints
-│   └── webhooks.js         # POST /stripe — webhook event handler
-├── .env.example            # Environment variable template
-├── .gitignore
+│   ├── auth.js             Register, login, profile
+│   ├── payments.js         Payment intent CRUD & history
+│   ├── subscriptions.js    Subscription lifecycle
+│   └── webhooks.js         Stripe event webhook receiver
+├── .env.example
 ├── package.json
-└── server.js               # Express app entry point
+└── server.js
 ```
 
-## Installation & Setup
+---
 
-### Prerequisites
-
-- **Node.js** v18+
-- **MongoDB** (local or Atlas)
-- **Stripe account** — Get your API keys at https://dashboard.stripe.com/apikeys
-
-### Steps
+## Quick Start
 
 ```bash
-# 1. Clone the repository
+# Clone
 git clone https://github.com/roohan-514/stripe-payment-system.git
 cd stripe-payment-system
 
-# 2. Install dependencies
+# Install
 npm install
 
-# 3. Set environment variables
+# Configure
 cp .env.example .env
 ```
 
-**Edit `.env` with your values:**
+Edit `.env`:
 
 ```env
 STRIPE_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxx
@@ -81,143 +77,113 @@ JWT_SECRET=your_jwt_secret_key_here
 PORT=3000
 ```
 
-### Obtain Stripe Keys
-
-1. Go to [Stripe Dashboard > API Keys](https://dashboard.stripe.com/apikeys)
-2. Copy your **Secret Key** (starts with `sk_test_` for test mode)
-3. For webhook secret, use the Stripe CLI:
-   ```bash
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe
-   ```
-   Or set one manually in the Stripe Dashboard > Webhooks.
-
 ```bash
-# 4. Start the server
+# Start
 npm start        # production
-npm run dev      # development (with nodemon)
+npm run dev      # development with nodemon
 ```
 
-The API will be available at `http://localhost:3000`.
+The API runs at `http://localhost:3000`.
 
-## API Endpoints
+---
 
-### Authentication
+## API Reference
 
-| Method | Endpoint       | Description              | Auth Required |
-| ------ | -------------- | ------------------------ | ------------- |
-| POST   | `/api/auth/register` | Register a new user    | No            |
-| POST   | `/api/auth/login`    | Login and get JWT token | No            |
-| GET    | `/api/auth/me`       | Get current user profile | Yes           |
+### Auth
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/auth/register` | Register a new user | No |
+| POST | `/api/auth/login` | Login, returns JWT | No |
+| GET | `/api/auth/me` | Get current user profile | Yes |
 
 ### Payments
 
-| Method | Endpoint                          | Description                    | Auth Required |
-| ------ | --------------------------------- | ------------------------------ | ------------- |
-| POST   | `/api/payments/create-payment-intent` | Create a new Payment Intent | Yes           |
-| POST   | `/api/payments/confirm`          | Confirm a Payment Intent       | Yes           |
-| GET    | `/api/payments/history`          | Get user's payment history     | Yes           |
-| GET    | `/api/payments/:id`              | Get payment by ID              | Yes           |
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/payments/create-payment-intent` | Create Payment Intent | Yes |
+| POST | `/api/payments/confirm` | Confirm Payment Intent | Yes |
+| GET | `/api/payments/history` | Payment history | Yes |
+| GET | `/api/payments/:id` | Get payment by ID | Yes |
 
 ### Subscriptions
 
-| Method | Endpoint                              | Description                      | Auth Required |
-| ------ | ------------------------------------- | -------------------------------- | ------------- |
-| POST   | `/api/subscriptions/create`          | Create a new subscription        | Yes           |
-| GET    | `/api/subscriptions/status`          | List user's subscriptions        | Yes           |
-| GET    | `/api/subscriptions/:id`             | Get subscription by ID           | Yes           |
-| POST   | `/api/subscriptions/:id/cancel`      | Cancel subscription (at period end) | Yes        |
-| POST   | `/api/subscriptions/:id/upgrade`     | Upgrade/downgrade plan           | Yes           |
-| POST   | `/api/subscriptions/:id/reactivate`  | Reactivate a canceled subscription | Yes         |
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/subscriptions/create` | Create subscription | Yes |
+| GET | `/api/subscriptions/status` | List subscriptions | Yes |
+| GET | `/api/subscriptions/:id` | Get subscription | Yes |
+| POST | `/api/subscriptions/:id/cancel` | Cancel at period end | Yes |
+| POST | `/api/subscriptions/:id/upgrade` | Upgrade/downgrade plan | Yes |
+| POST | `/api/subscriptions/:id/reactivate` | Reactivate cancelled | Yes |
 
 ### Webhooks
 
-| Method | Endpoint              | Description                      |
-| ------ | --------------------- | -------------------------------- |
-| POST   | `/api/webhooks/stripe` | Stripe event webhook receiver    |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/webhooks/stripe` | Stripe event receiver |
 
-## Webhook Handling
+### Webhook Events Handled
 
-The webhook endpoint at `/api/webhooks/stripe` processes these Stripe events:
+| Event | Action |
+|-------|--------|
+| `payment_intent.succeeded` | Mark payment succeeded |
+| `payment_intent.payment_failed` | Mark payment failed |
+| `customer.subscription.created` | Sync subscription to DB |
+| `customer.subscription.updated` | Sync subscription updates |
+| `customer.subscription.deleted` | Mark canceled |
+| `invoice.payment_succeeded` | Set subscription active |
+| `invoice.payment_failed` | Set subscription past_due |
 
-| Event                              | Action                                                      |
-| ---------------------------------- | ----------------------------------------------------------- |
-| `payment_intent.succeeded`         | Updates payment status to `succeeded`                      |
-| `payment_intent.payment_failed`    | Updates payment status to `failed`                          |
-| `customer.subscription.created`    | Syncs subscription data to MongoDB                          |
-| `customer.subscription.updated`    | Syncs subscription updates (status, period, cancel flags)   |
-| `customer.subscription.deleted`    | Marks subscription as `canceled`                           |
-| `invoice.payment_succeeded`        | Sets subscription status to `active`                       |
-| `invoice.payment_failed`           | Sets subscription status to `past_due`                     |
+---
 
-## Usage Examples
+## Getting Stripe Keys
 
-### Register a User
+1. Go to [Stripe Dashboard > API Keys](https://dashboard.stripe.com/apikeys)
+2. Copy your **Secret Key** (`sk_test_...`)
+3. For webhook secret:
+   ```bash
+   stripe listen --forward-to localhost:3000/api/webhooks/stripe
+   ```
+   Or configure in Stripe Dashboard > Webhooks
+
+---
+
+## Example Usage
 
 ```bash
+# Register
 curl -X POST http://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "email": "john@example.com", "password": "password123"}'
-```
 
-**Response:**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIs...",
-  "user": {
-    "id": "656d8f1a2b4c8e3f9a0b1234",
-    "name": "John Doe",
-    "email": "john@example.com",
-    "role": "user"
-  }
-}
-```
-
-### Create a Payment Intent
-
-```bash
+# Create payment intent (use the JWT token from registration)
 curl -X POST http://localhost:3000/api/payments/create-payment-intent \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{"amount": 2000, "currency": "usd", "description": "Test payment"}'
-```
 
-**Response:**
-```json
-{
-  "clientSecret": "pi_3O..._secret_...",
-  "paymentIntentId": "pi_3O...",
-  "payment": {
-    "_id": "656d8f1a...",
-    "amount": 2000,
-    "currency": "usd",
-    "status": "requires_payment_method",
-    ...
-  }
-}
-```
-
-### Create a Subscription
-
-```bash
+# Create subscription
 curl -X POST http://localhost:3000/api/subscriptions/create \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{"priceId": "price_1QbCzvP7K1vA7H4fKj9mNqRz"}'
 ```
 
-**Response:**
-```json
-{
-  "subscription": {
-    "_id": "656d8f1a...",
-    "stripeSubscriptionId": "sub_1Qb...",
-    "status": "incomplete",
-    "plan": "price_1QbCzvP7K1vA7H4fKj9mNqRz",
-    ...
-  },
-  "clientSecret": "pi_3O..._secret_..."
-}
-```
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Runtime | Node.js 18+ |
+| Framework | Express.js |
+| Database | MongoDB + Mongoose |
+| Payments | Stripe API |
+| Auth | JWT + bcryptjs |
+| Validation | express-validator |
+
+---
 
 ## License
 
